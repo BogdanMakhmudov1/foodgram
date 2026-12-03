@@ -319,11 +319,11 @@ function setupBirthdateCalendar() {
     dateFormat: 'd.m.Y',
     maxDate: 'today',
     disableMobile: true,
+    positionElement: input,
     onChange: function (selectedDates, selectedDate) {
       if (!selectedDate) {
         return;
       }
-
       input.value = selectedDate;
       input.classList.remove('error');
     }
