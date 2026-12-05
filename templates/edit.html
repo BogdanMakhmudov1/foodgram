@@ -1,142 +1,87 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <title>Редактировать рецепт</title>
-  <script src="js/theme.js"></script>
-  <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-  <!-- ЗАСТАВКА ПРИ ЗАГРУЗКЕ -->
-  <div id="introScreen">
-    <div class="intro-scene">
-      <svg class="intro-svg" viewBox="0 0 500 150">
-        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle">Foodgram</text>
-      </svg>
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Редактировать рецепт — Foodgram{% endblock %}
+
+{% block content %}
+<h1 class="title">Редактирование рецепта</h1>
+
+<form id="recipeForm" class="auth-form" enctype="multipart/form-data">
+  {% csrf_token %}
+
+  <input type="text" name="title" placeholder="Название рецепта" value="{{ recipe.title }}" required>
+
+  <select name="category" required>
+    <option value="">— Выберите категорию —</option>
+    <option value="desserts" {% if recipe.category == 'desserts' %}selected{% endif %}>Десерты</option>
+    <option value="drinks" {% if recipe.category == 'drinks' %}selected{% endif %}>Напитки</option>
+    <option value="hot" {% if recipe.category == 'hot' %}selected{% endif %}>Горячие блюда</option>
+    <option value="soups" {% if recipe.category == 'soups' %}selected{% endif %}>Супы</option>
+    <option value="salads" {% if recipe.category == 'salads' %}selected{% endif %}>Салаты</option>
+    <option value="bakery" {% if recipe.category == 'bakery' %}selected{% endif %}>Выпечка</option>
+    <option value="snacks" {% if recipe.category == 'snacks' %}selected{% endif %}>Закуски</option>
+    <option value="breakfast" {% if recipe.category == 'breakfast' %}selected{% endif %}>Завтраки</option>
+  </select>
+
+  <textarea name="description" placeholder="Краткое описание" rows="2">{{ recipe.description }}</textarea>
+
+  <div class="ingredients-box">
+    <label>Ингредиенты:</label>
+
+    <div class="ingredient-row" id="ingredientRow">
+      <div class="ing-autocomplete">
+        <input type="text" class="ing-name" placeholder="Название ингредиента" autocomplete="off">
+        <div class="ing-suggestions"></div>
+      </div>
+      <div class="ing-amount-row">
+        <input type="number" class="ing-amount" placeholder="Кол-во" min="0" step="any">
+        <select class="ing-unit"></select>
+      </div>
+      <button type="button" class="ing-add-btn">Добавить</button>
     </div>
+
+    <ul id="ingredientsList" class="ingredients-list">
+      {% for ing in recipe.ingredients.all %}
+      <li data-name="{{ ing.ingredient.name }}" data-amount="{{ ing.amount }}" data-unit="{{ ing.unit }}">
+        <span>{{ ing.ingredient.name }} — {{ ing.amount }} {{ ing.unit }}</span>
+        <button type="button" class="ing-remove">✕</button>
+      </li>
+      {% endfor %}
+    </ul>
   </div>
-  <!-- КОНЕЦ ЗАСТАВКИ -->
 
-  <header class="header">
-    <div class="logo">
-      <div class="pan-container">
-        <span class="fire">♨️</span>
-        <span class="egg">🍳</span>
-      </div>
-      <span class="logo-text">
-        <span>F</span><span>o</span><span>o</span><span>d</span><span>g</span><span>r</span><span>a</span><span>m</span>
-      </span>
+  <textarea name="steps" placeholder="Шаги приготовления" rows="5" required>{{ recipe.steps }}</textarea>
+
+  <label class="custom-file-upload">
+    <input type="file" id="imageFile" accept="image/*" onchange="updateFileName(this)">
+    <div class="file-upload-text">
+      <span>📷</span>
+      Заменить фото блюда
     </div>
-    <nav class="nav">
-      <div class="search-wrap">
-        <button id="searchToggle" class="icon-btn" title="Поиск">🔍</button>
-        <input type="search" id="searchInput" class="search-input"
-               placeholder="Найти рецепт..." autocomplete="off">
-        <div id="searchSuggestions" class="search-suggestions"></div>
-      </div>
+    <div class="file-name" id="fileNameDisplay">Файл не выбран</div>
+  </label>
 
-      <a href="index.html">Главная</a>
+  <button type="submit" class="cat-btn">Сохранить изменения</button>
+</form>
 
-      <div id="userMenu" class="user-menu" style="display:none">
-        <button id="userMenuBtn" class="user-menu-btn">
-          <span id="userName">user</span>
-          <span class="arrow">▼</span>
-        </button>
-        <div id="userDropdown" class="user-dropdown">
-          <a href="profile.html">👤 Мой профиль</a>
-          <a href="acaunt.html">📖 Мои рецепты</a>
-          <a href="create.html">+ Создать рецепт</a>
-          <a href="liked.html">♥ Понравившиеся рецепты</a>
-          <a href="saved.html">★ Избранные рецепты</a>
-          <a href="#" id="logoutBtn" class="logout-link">⎋ Выход</a>
-        </div>
-      </div>
-
-      <span id="authBlock">
-        <a href="login.html">Вход</a>
-        <a href="register.html">Регистрация</a>
-      </span>
-
-      <button id="themeToggle" class="theme-toggle" title="Переключить тему">🌙</button>
-    </nav>
-  </header>
-
-  <main class="container">
-    <h1 class="title">Редактирование рецепта</h1>
-
-    <form id="recipeForm" class="auth-form">
-      <input type="text" name="title" placeholder="Название рецепта" required>
-
-      <select name="category" required>
-        <option value="">— Выберите категорию —</option>
-        <option value="desserts">Десерты</option>
-        <option value="drinks">Напитки</option>
-        <option value="hot">Горячие блюда</option>
-        <option value="soups">Супы</option>
-        <option value="salads">Салаты</option>
-        <option value="bakery">Выпечка</option>
-        <option value="snacks">Закуски</option>
-        <option value="breakfast">Завтраки</option>
-      </select>
-
-      <textarea name="description" placeholder="Краткое описание" rows="2"></textarea>
-
-      <!-- ================= ИНГРЕДИЕНТЫ ================= -->
-      <div class="ingredients-box">
-        <label>Ингредиенты:</label>
-
-        <div class="ingredient-row" id="ingredientRow">
-          <div class="ing-autocomplete">
-            <input type="text" class="ing-name" placeholder="Название ингредиента" autocomplete="off">
-            <div class="ing-suggestions"></div>
-          </div>
-
-          <div class="ing-amount-row">
-            <input type="number" class="ing-amount" placeholder="Кол-во" min="0" step="any">
-            <select class="ing-unit"></select>
-          </div>
-
-          <button type="button" class="ing-add-btn">Добавить</button>
-        </div>
-
-        <ul id="ingredientsList" class="ingredients-list"></ul>
-      </div>
-      <!-- ================================================ -->
-
-      <textarea name="steps" placeholder="Шаги приготовления" rows="5" required></textarea>
-
-      <label class="custom-file-upload">
-        <input type="file" id="imageFile" accept="image/*" onchange="updateFileName(this)">
-        <div class="file-upload-text">
-          <span>📷</span>
-          Заменить фото блюда
-        </div>
-        <div class="file-name" id="fileNameDisplay">Файл не выбран</div>
-      </label>
-
-      <button type="submit" class="cat-btn">Сохранить изменения</button>
-      <p id="msg"></p>
-    </form>
-  </main>
-
-  <script src="js/auth.js"></script>
-  <script src="js/ingredients.js"></script>
-  <script src="js/edit.js"></script>
-
-  <script>
-    function updateFileName(input) {
-      const display = document.getElementById('fileNameDisplay');
-      if (input.files && input.files.length > 0) {
-        display.textContent = input.files[0].name;
-        display.style.color = 'var(--accent)';
-        display.style.fontWeight = 'bold';
-      } else {
-        display.textContent = 'Файл не выбран';
-        display.style.color = 'var(--text-muted)';
-        display.style.fontWeight = 'normal';
-      }
+<script>
+  function updateFileName(input) {
+    const display = document.getElementById('fileNameDisplay');
+    if (input.files && input.files.length > 0) {
+      display.textContent = input.files[0].name;
+      display.style.color = 'var(--accent)';
+      display.style.fontWeight = 'bold';
+    } else {
+      display.textContent = 'Файл не выбран';
+      display.style.color = 'var(--text-muted)';
+      display.style.fontWeight = 'normal';
     }
-  </script>
-  <script src="js/water.js"></script>
-</body>
-</html>
+  }
+
+  // Удаление ингредиентов из существующего списка
+  document.querySelectorAll('#ingredientsList .ing-remove').forEach(btn => {
+    btn.addEventListener('click', () => btn.closest('li').remove());
+  });
+</script>
+<script src="{% static 'js/edit.js' %}"></script>
+{% endblock %}

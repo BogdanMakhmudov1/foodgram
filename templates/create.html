@@ -1,83 +1,55 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <title>Создать рецепт</title>
-  <script src="js/theme.js"></script>
-  <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-  <!-- ... шапка ... -->
+{% extends 'base.html' %}
+{% load static %}
 
-  <main class="container">
-    <h1 class="title">Новый рецепт</h1>
+{% block title %}Создать рецепт — Foodgram{% endblock %}
 
-    <form id="recipeForm" class="auth-form">
-      <input type="text" name="title" placeholder="Название рецепта" required>
+{% block content %}
+<h1 class="title">Новый рецепт</h1>
 
-      <select name="category" required>
-        <option value="">— Выберите категорию —</option>
-        <option value="desserts">Десерты</option>
-        <option value="drinks">Напитки</option>
-        <option value="hot">Горячие блюда</option>
-        <option value="soups">Супы</option>
-        <option value="salads">Салаты</option>
-        <option value="bakery">Выпечка</option>
-        <option value="snacks">Закуски</option>
-        <option value="breakfast">Завтраки</option>
-      </select>
+<form id="recipeForm" class="auth-form" enctype="multipart/form-data">
+  {% csrf_token %}
+  <input type="text" name="title" placeholder="Название рецепта" required>
+  <select name="category" required>
+    <option value="">— Выберите категорию —</option>
+    <option value="desserts">Десерты</option>
+    <option value="drinks">Напитки</option>
+    <option value="hot">Горячие блюда</option>
+    <option value="soups">Супы</option>
+    <option value="salads">Салаты</option>
+    <option value="bakery">Выпечка</option>
+    <option value="snacks">Закуски</option>
+    <option value="breakfast">Завтраки</option>
+  </select>
+  <textarea name="description" placeholder="Краткое описание" rows="2"></textarea>
 
-      <textarea name="description" placeholder="Краткое описание" rows="2"></textarea>
-
-      <!-- Блок ингредиентов (как у вас) -->
-      <div class="ingredients-box">
-        <label>Ингредиенты:</label>
-        <div class="ingredient-row" id="ingredientRow">
-          <div class="ing-autocomplete">
-            <input type="text" class="ing-name" placeholder="Название ингредиента" autocomplete="off">
-            <div class="ing-suggestions"></div>
-          </div>
-          <div class="ing-amount-row">
-            <input type="number" class="ing-amount" placeholder="Кол-во" min="0" step="any">
-            <select class="ing-unit"></select>
-          </div>
-          <button type="button" class="ing-add-btn">Добавить</button>
-        </div>
-        <ul id="ingredientsList" class="ingredients-list"></ul>
+  <div class="ingredients-box">
+    <label>Ингредиенты:</label>
+    <div class="ingredient-row" id="ingredientRow">
+      <div class="ing-autocomplete">
+        <input type="text" class="ing-name" placeholder="Название" autocomplete="off">
+        <div class="ing-suggestions"></div>
       </div>
+      <div class="ing-amount-row">
+        <input type="number" class="ing-amount" placeholder="Кол-во" min="0" step="any">
+        <select class="ing-unit"></select>
+      </div>
+      <button type="button" class="ing-add-btn">Добавить</button>
+    </div>
+    <ul id="ingredientsList" class="ingredients-list"></ul>
+  </div>
 
-      <textarea name="steps" placeholder="Шаги приготовления" rows="5" required></textarea>
+  <textarea name="steps" placeholder="Шаги приготовления" rows="5" required></textarea>
 
-      <label class="custom-file-upload">
-        <input type="file" id="imageFile" accept="image/*" onchange="updateFileName(this)">
-        <div class="file-upload-text">
-          <span>📷</span>
-          Выберите фото блюда
-        </div>
-        <div class="file-name" id="fileNameDisplay">Файл не выбран</div>
-      </label>
+  <label class="custom-file-upload">
+    <input type="file" id="imageFile" accept="image/*">
+    <div class="file-upload-text"><span>📷</span> Выберите фото блюда</div>
+  </label>
 
-      <button type="submit" class="cat-btn">Опубликовать</button>
-      <p id="msg"></p>
-    </form>
-  </main>
+  <button type="submit" class="cat-btn">Опубликовать</button>
+</form>
+{% endblock %}
 
-  <script src="js/auth.js"></script>
-  <script src="js/create.js"></script>
-
-  <script>
-    function updateFileName(input) {
-      const display = document.getElementById('fileNameDisplay');
-      if (input.files && input.files.length > 0) {
-        display.textContent = input.files[0].name;
-        display.style.color = 'var(--accent)';
-        display.style.fontWeight = 'bold';
-      } else {
-        display.textContent = 'Файл не выбран';
-        display.style.color = 'var(--text-muted)';
-        display.style.fontWeight = 'normal';
-      }
-    }
-  </script>
-</body>
-</html>
+{% block extra_js %}
+<script src="{% static 'js/ingredients.js' %}"></script>
+<script src="{% static 'js/create.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Foodgram{% endblock %}</title>
+  <script src="{% static 'js/theme.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <!-- ЗАСТАВКА -->
+  <div id="introScreen">
+    <div class="intro-scene">
+      <svg class="intro-svg" viewBox="0 0 500 150">
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle">Foodgram</text>
+      </svg>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="logo">
+      <div class="pan-container">
+        <span class="fire">♨️</span>
+        <span class="egg">🍳</span>
+      </div>
+      <span class="logo-text">
+        <span>F</span><span>o</span><span>o</span><span>d</span><span>g</span><span>r</span><span>a</span><span>m</span>
+      </span>
+    </div>
+    <nav class="nav">
+      <div class="search-wrap">
+        <button id="searchToggle" class="icon-btn" title="Поиск">🔍</button>
+        <input type="search" id="searchInput" class="search-input" placeholder="Найти рецепт..." autocomplete="off">
+        <div id="searchSuggestions" class="search-suggestions"></div>
+      </div>
+
+      <a href="{% url 'index' %}?no_intro=1">Главная</a>
+
+      {% if user.is_authenticated %}
+      <div id="userMenu" class="user-menu" style="display:flex">
+        <button id="userMenuBtn" class="user-menu-btn">
+          <span id="userName">{{ user.username }}</span>
+          <span class="arrow">▼</span>
+        </button>
+        <div id="userDropdown" class="user-dropdown">
+          <a href="{% url 'profile' %}?no_intro=1">👤 Мой профиль</a>
+          <a href="{% url 'acaunt' %}?no_intro=1">📖 Мои рецепты</a>
+          <a href="{% url 'create_recipe' %}?no_intro=1">+ Создать рецепт</a>
+          <a href="{% url 'liked' %}?no_intro=1">♥ Понравившиеся</a>
+          <a href="{% url 'saved' %}?no_intro=1">★ Избранные</a>
+          <form action="{% url 'logout' %}" method="post" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">⎋ Выход</button>
+          </form>
+        </div>
+      </div>
+      {% else %}
+      <span id="authBlock">
+        <a href="{% url 'login' %}?no_intro=1">Вход</a>
+        <a href="{% url 'register' %}?no_intro=1">Регистрация</a>
+      </span>
+      {% endif %}
+
+      <button id="themeToggle" class="theme-toggle" title="Переключить тему">
+        <span class="theme-icon">🌙</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{% static 'js/main.js' %}"></script>
+  <script src="{% static 'js/water.js' %}"></script>
+</body>
+</html>

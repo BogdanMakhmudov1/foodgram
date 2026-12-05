@@ -15,13 +15,13 @@ class Command(BaseCommand):
         with open(json_path, 'r', encoding='utf-8') as f:
             data = json.load(f)
 
-        created_count = 0
+        created = 0
         for item in data:
-            obj, created = Ingredient.objects.get_or_create(
+            obj, was_created = Ingredient.objects.get_or_create(
                 name=item['name'].lower(),
                 defaults={'units': item.get('units', []), 'type': item.get('type', 'solid')}
             )
-            if created:
-                created_count += 1
+            if was_created:
+                created += 1
 
-        self.stdout.write(self.style.SUCCESS(f'Успешно импортировано {created_count} ингредиентов!'))
+        self.stdout.write(self.style.SUCCESS(f'Импортировано {created} ингредиентов'))

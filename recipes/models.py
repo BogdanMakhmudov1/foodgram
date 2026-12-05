@@ -3,7 +3,7 @@ from django.contrib.auth.models import User
 
 class Ingredient(models.Model):
     name = models.CharField(max_length=200, unique=True, verbose_name="Название")
-    units = models.JSONField(default=list, verbose_name="Единицы измерения")
+    units = models.JSONField(default=list, verbose_name="Единицы")
     type = models.CharField(max_length=20, default='solid', verbose_name="Тип")
 
     def __str__(self):
@@ -24,7 +24,6 @@ class Recipe(models.Model):
     image = models.ImageField(upload_to='recipes/', blank=True, null=True)
     author = models.ForeignKey(User, on_delete=models.CASCADE, related_name='recipes')
     created_at = models.DateTimeField(auto_now_add=True)
-    
     likes = models.ManyToManyField(User, related_name='liked_recipes', blank=True)
     saved_by = models.ManyToManyField(User, related_name='saved_recipes', blank=True)
 
