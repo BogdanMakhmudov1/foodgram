@@ -46,33 +46,4 @@ document.addEventListener('DOMContentLoaded', () => {
       } catch (err) { console.error(err); }
     });
   }
-
-  // Плавный переход без заставки
-  document.querySelectorAll('.categories a.cat-btn').forEach(link => {
-    link.addEventListener('click', (e) => {
-      const href = link.getAttribute('href');
-      if (!href || href.startsWith('#')) return;
-      e.preventDefault();
-      
-      document.body.style.transition = 'opacity 0.5s ease';
-      document.body.style.opacity = '0';
-      
-      setTimeout(() => { window.location.href = href; }, 500);
-    });
-  });
 });
-
-function getCookie(name) {
-  let value = null;
-  if (document.cookie) {
-    const parts = document.cookie.split(';');
-    for (let i = 0; i < parts.length; i++) {
-      const c = parts[i].trim();
-      if (c.startsWith(name + '=')) {
-        value = decodeURIComponent(c.slice(name.length + 1));
-        break;
-      }
-    }
-  }
-  return value;
-}

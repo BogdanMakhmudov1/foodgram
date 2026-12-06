@@ -4,11 +4,13 @@
 {% block title %}Профиль — Foodgram{% endblock %}
 
 {% block content %}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-<script src="https://npmcdn.com/flatpickr/dist/l10n/ru.js"></script>
-
 <h1 class="title">Мой профиль</h1>
+
+{% if error %}
+<div style="background: #ffebee; color: #d32f2f; border: 2px solid #d32f2f; padding: 15px; border-radius: 8px; margin: 0 auto 20px; max-width: 400px; text-align: center; font-weight: bold; box-shadow: 0 4px 15px rgba(211, 47, 47, 0.4);">
+  ⚠️ {{ error }}
+</div>
+{% endif %}
 
 <div id="viewMode" class="auth-form">
   {% if profile.avatar %}
@@ -43,16 +45,12 @@
 
   <input type="text" name="username" value="{{ user.username }}" placeholder="Имя" required>
   <input type="email" name="email" value="{{ user.email }}" placeholder="Email" required>
-  
-  <!-- ТЕЛЕФОН -->
   <input type="tel" name="phone" id="phoneInput" value="{{ profile.phone|default:'' }}" placeholder="+7 (999) 000-00-00" maxlength="18">
 
-  <!-- ДАТА (ОБЫЧНЫЙ ТЕКСТОВЫЙ ИНПУТ) -->
   <div class="birthdate-wrapper">
     <label for="id_birthdate">Дата рождения:</label>
     <div class="birthdate-field">
       <input type="text" name="birthdate" id="id_birthdate" value="{{ profile.birthdate|date:'d.m.Y' }}" placeholder="ДД.ММ.ГГГГ" autocomplete="off">
-      <button type="button" id="calendarBtn" class="birthdate-calendar-btn">📅</button>
     </div>
   </div>
 
@@ -81,120 +79,8 @@
   {% endfor %}
 </div>
 
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const av = document.getElementById('viewAvatar');
-    if (av && av.dataset.border) {
-      av.style.border = `4px solid ${av.dataset.border}`;
-    }
+{% endblock %}
 
-    const editBtn = document.getElementById('editBtn');
-    const editMode = document.getElementById('editMode');
-    const viewMode = document.getElementById('viewMode');
-    const cancelBtn = document.getElementById('cancelBtn');
-
-    if (editBtn) editBtn.addEventListener('click', () => {
-      viewMode.style.display = 'none';
-      editMode.style.display = 'block';
-    });
-
-    if (cancelBtn) cancelBtn.addEventListener('click', () => {
-      editMode.style.display = 'none';
-      viewMode.style.display = 'block';
-    });
-
-    // Календарь
-    const calendarInput = document.getElementById('id_birthdate');
-    const calendarBtn = document.getElementById('calendarBtn');
-    if (calendarInput && typeof flatpickr !== 'undefined') {
-      const fp = flatpickr(calendarInput, {
-        locale: 'ru',
-        dateFormat: 'd.m.Y',
-        maxDate: 'today',
-        allowInput: true,
-        onChange: function(selectedDates, dateStr) {
-          calendarInput.classList.remove('error');
-        }
-      });
-      if (calendarBtn) calendarBtn.addEventListener('click', () => fp.open());
-
-      // Маска для ручного ввода
-      calendarInput.addEventListener('input', function() {
-        let val = this.value.replace(/\D/g, '');
-        if (val.length > 8) val = val.slice(0, 8);
-        if (val.length >= 5) this.value = val.slice(0, 2) + '.' + val.slice(2, 4) + '.' + val.slice(4);
-        else if (val.length >= 3) this.value = val.slice(0, 2) + '.' + val.slice(2);
-        else this.value = val;
-      });
-    }
-
-    // Телефон
-    const phoneInput = document.getElementById('phoneInput');
-    if (phoneInput) {
-      phoneInput.addEventListener('input', function() {
-        let val = this.value.replace(/[^\d+]/g, ''); 
-        if (val.startsWith('+')) val = '+' + val.slice(1).replace(/\+/g, '');
-        else val = val.replace(/\+/g, '');
-        this.value = val;
-      });
-    }
-
-    // ПРОВЕРКА ДАТЫ ПЕРЕД ОТПРАВКОЙ
-    if (editMode) {
-      editMode.addEventListener('submit', (e) => {
-        const dateVal = calendarInput.value.trim();
-        if (dateVal) {
-          const parts = dateVal.split('.');
-          if (parts.length !== 3) {
-            e.preventDefault();
-            showRedError('Введите дату в формате ДД.ММ.ГГГГ');
-            return;
-          }
-          const day = parseInt(parts[0], 10);
-          const month = parseInt(parts[1], 10);
-          const year = parseInt(parts[2], 10);
-          if (isNaN(day) || isNaN(month) || isNaN(year) || month < 1 || month > 12 || day < 1) {
-            e.preventDefault();
-            showRedError('Неверная дата (проверьте день и месяц).');
-            return;
-          }
-          const daysInMonth = new Date(year, month, 0).getDate();
-          if (day > daysInMonth) {
-            e.preventDefault();
-            showRedError(`В месяце №${month} не может быть ${day} дней!`);
-            return;
-          }
-        }
-      });
-    }
-  });
-
-  // Функция красного оповещения
-  function showRedError(message) {
-    let toast = document.getElementById('errorToast');
-    if (!toast) {
-      toast = document.createElement('div');
-      toast.id = 'errorToast';
-      document.body.appendChild(toast);
-    }
-    toast.innerHTML = `⚠️ ${message}`;
-    toast.style.cssText = `
-      position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-      background: #ffebee; color: #d32f2f; border: 2px solid #d32f2f;
-      padding: 15px 30px; border-radius: 8px; font-weight: bold;
-      box-shadow: 0 4px 15px rgba(211, 47, 47, 0.4); z-index: 9999;
-      font-family: 'Segoe UI', sans-serif; transition: opacity 0.3s;
-      opacity: 1;
-    `;
-    setTimeout(() => {
-      toast.style.opacity = '0';
-      setTimeout(() => toast.remove(), 300);
-    }, 4000);
-  }
-
-  function updateFileName(input, displayId) {
-    const display = document.getElementById(displayId);
-    display.textContent = input.files.length ? input.files[0].name : 'Файл не выбран';
-  }
-</script>
+{% block extra_js %}
+<script src="{% static 'js/profile.js' %}"></script>
 {% endblock %}

@@ -49,20 +49,28 @@
               border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
+@keyframes fadeInPage {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 body {
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
   position: relative;
-  animation: none !important;
+  opacity: 1;
+  transition: opacity 0.5s ease-in-out;
+  animation: fadeInPage 0.5s ease-in-out forwards;
 }
 
-/* ============================================================
-   АНИМАЦИИ ПЕРЕХОДА
-   ============================================================ */
 body.fade-out {
-  opacity: 0;
-  transition: opacity 0.5s ease-in-out !important;
+  opacity: 0 !important;
+}
+
+/* Убираем подчеркивания у всех ссылок */
+a, a:hover, a:focus, a:active {
+  text-decoration: none !important;
 }
 
 /* ============================================================
@@ -98,7 +106,6 @@ body.fade-out {
 
 .nav a {
   margin-left: 20px;
-  text-decoration: none !important;
   color: var(--text-muted);
   font-weight: 500;
   transition: color 0.3s ease;
@@ -195,7 +202,6 @@ body.fade-out {
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
-  text-decoration: none !important;
   color: var(--text);
   border-bottom: 1px solid var(--border);
   transition: background 0.2s, color 0.2s;
@@ -291,7 +297,6 @@ body.fade-out {
   display: block;
   padding: 12px 18px;
   color: var(--text);
-  text-decoration: none !important;
   font-size: 0.95rem;
   transition: background 0.3s, color 0.3s;
 }
@@ -300,7 +305,13 @@ body.fade-out {
   color: #fff;
 }
 
-/* Кнопка выхода (красная) */
+.user-dropdown form {
+  margin: 0;
+  padding: 0;
+  display: block;
+}
+
+/* Кнопка выхода */
 .logout-btn {
   display: block;
   width: 100%;
@@ -309,16 +320,39 @@ body.fade-out {
   border: none !important;
   border-top: 1px solid var(--border) !important;
   color: #e53935 !important;
-  font-size: 0.95rem;
+  font-family: inherit !important;
+  font-size: 0.95rem !important;
   text-align: left;
   cursor: pointer;
   outline: none;
-  font-family: inherit;
-  transition: background 0.3s, color 0.3s;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
 }
 .logout-btn:hover {
   background: #e53935 !important;
   color: #fff !important;
+}
+
+/* Иконка темы */
+.theme-toggle {
+  margin-left: 20px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid var(--btn);
+  background: transparent;
+  color: var(--btn);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.4s ease, background 0.4s ease;
+}
+.theme-toggle:hover {
+  transform: scale(1.1) rotate(15deg);
+  background: var(--btn);
+  color: #fff;
 }
 
 /* ============================================================
@@ -364,7 +398,6 @@ body.fade-out {
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  text-decoration: none !important;
   display: inline-block;
   transition: transform 0.3s, background 0.3s, box-shadow 0.3s;
 }
@@ -373,7 +406,6 @@ body.fade-out {
   background: var(--btn-hover);
   transform: scale(1.05);
   box-shadow: 0 6px 18px var(--shadow-hover);
-  text-decoration: none !important;
 }
 
 .cat-btn:active {
@@ -386,17 +418,6 @@ body.fade-out {
   transform: scale(0.95) !important;
   box-shadow: inset 0 4px 10px rgba(0,0,0,0.3) !important;
   cursor: default !important;
-}
-
-/* Жёсткое удаление подчёркивания */
-.categories a,
-.categories a:hover,
-.categories a:focus,
-.categories a:active,
-a.cat-btn {
-  text-decoration: none !important;
-  border-bottom: none !important;
-  color: #fff !important;
 }
 
 /* ============================================================
@@ -514,6 +535,17 @@ a.cat-btn {
 @media (max-width: 820px)  { .cards--my { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 520px)  { .cards--my { grid-template-columns: 1fr; } }
 
+/* Пустые сообщения */
+.empty-recipes {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--accent);
+  font-size: 1.3rem;
+  font-weight: 800;
+  padding: 40px 0;
+  width: 100%;
+}
+
 /* ============================================================
    ЛАЙКИ / ИЗБРАННОЕ
    ============================================================ */
@@ -602,7 +634,6 @@ a.cat-btn {
 }
 .auth-form a {
   color: var(--accent);
-  text-decoration: none;
 }
 
 #recipeForm {
@@ -681,6 +712,7 @@ a.cat-btn {
   background: var(--btn-hover);
 }
 
+/* Выпадающий список ингредиентов */
 .ing-suggestions {
   position: absolute;
   top: calc(100% + 4px);
@@ -692,7 +724,7 @@ a.cat-btn {
   box-shadow: 0 8px 24px var(--shadow);
   max-height: 240px;
   overflow-y: auto;
-  z-index: 400;
+  z-index: 1000;
   display: none;
 }
 .ing-suggestions.open { display: block; }
@@ -817,6 +849,11 @@ a.cat-btn {
 .birthdate-calendar-btn:hover {
   color: var(--btn);
 }
+.birthdate-field input.error {
+  border-color: #d32f2f !important;
+  box-shadow: 0 0 0 4px rgba(211, 47, 47, 0.18) !important;
+  background-color: #fff5f5 !important;
+}
 
 /* ============================================================
    ЗАСТАВКА
@@ -936,68 +973,21 @@ a.cat-btn {
   }
 }
 
-/* Стилизация иконки темы */
-.theme-toggle {
-  margin-left: 20px;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: 2px solid var(--btn);
-  background: transparent;
-  color: var(--btn);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.4s ease, background 0.4s ease;
-}
-.theme-toggle:hover {
-  transform: scale(1.1) rotate(15deg);
-  background: var(--btn);
-  color: #fff;
+/* ============================================================
+   ИСПРАВЛЕНИЯ ДЛЯ ПЕРЕХОДОВ И СТИЛЕЙ
+   ============================================================ */
+
+/* 1. Плавное появление страницы при загрузке (без заставки) */
+body {
+  animation: fadeInPage 0.5s ease-in-out forwards;
 }
 
-/* Стилизация текста "Пока нет рецептов" */
-.cards > p {
-  grid-column: 1 / -1;
-  text-align: center;
-  color: var(--accent);
-  font-size: 1.3rem;
-  font-weight: 800;
-  padding: 40px 0;
-  width: 100%;
+@keyframes fadeInPage {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-/* --- Ингредиенты (убеждаемся, что они видны) --- */
-.ing-suggestions {
-  display: none;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 0 0 8px 8px;
-  box-shadow: 0 4px 12px var(--shadow);
-  z-index: 1000;
-  max-height: 200px;
-  overflow-y: auto;
-}
-.ing-suggestions.open {
-  display: block;
-}
-.ing-suggestions .sugg-item {
-  padding: 10px;
-  cursor: pointer;
-  border-bottom: 1px solid var(--border);
-  font-size: 0.95rem;
-}
-.ing-suggestions .sugg-item:hover {
-  background: var(--btn);
-  color: #fff;
-}
-
-/* Стилизация "Пока нет рецептов" */
+/* 2. Стиль для "Пока нет рецептов" */
 .empty-recipes {
   grid-column: 1 / -1;
   text-align: center;
@@ -1008,56 +998,165 @@ a.cat-btn {
   width: 100%;
 }
 
-/* Улучшение выпадающих ингредиентов */
-.ing-suggestions {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  box-shadow: 0 8px 24px var(--shadow);
-  max-height: 240px;
-  overflow-y: auto;
-  z-index: 1000;
-  display: none;
-}
-.ing-suggestions.open {
+/* 3. Выход */
+.logout-btn {
   display: block;
-}
-.ing-suggestions .sugg-item,
-.ing-suggestions .sugg-new {
-  padding: 10px 12px;
+  width: 100%;
+  padding: 12px 18px;
+  background: transparent !important;
+  border: none !important;
+  border-top: 1px solid var(--border) !important;
+  color: #e53935 !important;
+  font-family: inherit !important;
+  font-size: 0.95rem !important;
+  text-align: left;
   cursor: pointer;
-  font-size: 0.95rem;
-  color: var(--text);
-  border-bottom: 1px solid var(--border);
+  outline: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
 }
-.ing-suggestions .sugg-item:hover {
-  background: var(--btn);
-  color: #fff;
+.logout-btn:hover {
+  background: #e53935 !important;
+  color: #fff !important;
 }
 
-/* Переход без прорисовки заставки */
+/* 4. Убираем подчеркивания */
+.categories a, a.cat-btn {
+  text-decoration: none !important;
+  color: #fff !important;
+}
+
+/* ============================================================
+   КРИТИЧЕСКИЕ ИСПРАВЛЕНИЯ
+   ============================================================ */
+
+/* 1. Плавное появление страницы */
+@keyframes fadeInPage {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 body {
-  animation: none !important;
-}
-body.fade-out {
-  opacity: 0;
-  transition: opacity 0.5s ease-in-out !important;
+  animation: fadeInPage 0.5s ease-in-out forwards;
 }
 
-/* Заголовок "Рецепты автора" по центру */
-#authorRecipesTitle {
+/* 2. Стили для "Пока нет рецептов" */
+.empty-recipes {
+  grid-column: 1 / -1;
   text-align: center;
-  margin-top: 40px;
   color: var(--accent);
+  font-size: 1.3rem;
+  font-weight: 800;
+  padding: 40px 0;
+  width: 100%;
 }
 
-/* Красная рамка для неверной даты */
-.birthdate-field input.error {
-  border-color: #d32f2f !important;
-  box-shadow: 0 0 0 4px rgba(211, 47, 47, 0.18) !important;
-  background-color: #fff5f5 !important;
+/* 3. Кнопка выхода */
+.logout-btn {
+  display: block;
+  width: 100%;
+  padding: 12px 18px;
+  background: transparent !important;
+  border: none !important;
+  border-top: 1px solid var(--border) !important;
+  color: #e53935 !important;
+  font-family: inherit !important;
+  font-size: 0.95rem !important;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.logout-btn:hover {
+  background: #e53935 !important;
+  color: #fff !important;
+}
+
+/* 4. Убираем подчеркивания у категорий */
+.categories a, a.cat-btn {
+  text-decoration: none !important;
+  color: #fff !important;
+}
+
+/* ============================================================
+   ФИНАЛЬНЫЕ ИСПРАВЛЕНИЯ (ЖЁСТКО)
+   ============================================================ */
+
+/* 1. Кнопка выхода */
+.user-dropdown form {
+  margin: 0;
+  padding: 0;
+}
+.logout-btn {
+  display: block !important;
+  width: 100% !important;
+  padding: 12px 18px !important;
+  background: transparent !important;
+  border: none !important;
+  border-top: 1px solid var(--border) !important;
+  color: #e53935 !important;
+  font-family: inherit !important;
+  font-size: 0.95rem !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  outline: none !important;
+}
+.logout-btn:hover {
+  background: #e53935 !important;
+  color: #fff !important;
+}
+
+/* 2. Категории — без подчёркивания */
+/* 2. Категории */
+.categories a,
+.categories a:hover,
+.categories a:focus,
+a.cat-btn {
+  text-decoration: none !important;
+  color: #fff !important;
+}
+
+/* 3. Пустое сообщение */
+.empty-recipes {
+  grid-column: 1 / -1 !important;
+  text-align: center !important;
+  color: var(--accent) !important;
+  font-size: 1.3rem !important;
+  font-weight: 800 !important;
+  padding: 40px 0 !important;
+  width: 100% !important;
+}
+
+/* 4. Круглая аватарка */
+#viewAvatar, .profile-avatar {
+  width: 120px !important;
+  height: 120px !important;
+  border-radius: 50% !important;
+  object-fit: cover;
+  display: block;
+  margin: 0 auto 15px;
+}
+
+/* ============================================================
+   ИСПРАВЛЕНИЕ ПЕРЕПОЛНЕНИЯ ТЕКСТОМ
+   ============================================================ */
+body {
+  overflow-x: hidden !important; /* Скрываем горизонтальный скролл */
+}
+
+/* Заставляем текст переноситься на новую строку */
+.recipe-detail p, 
+.recipe-detail h1, 
+.recipe-detail h3, 
+.card p, 
+.card h3 {
+  word-break: break-word !important;
+  overflow-wrap: break-word !important;
+}
+
+/* Убеждаемся, что карточки не выходят за рамки экрана */
+.cards {
+  overflow: hidden;
 }

@@ -12,13 +12,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let selectedIng = null;
 
-  // 1. Выпадающие подсказки
+  // Поиск ингредиентов
   nameInput.addEventListener('input', async () => {
     const q = nameInput.value.trim();
     if (q.length < 1) {
       suggBox.classList.remove('open');
       return;
     }
+
     try {
       const res = await fetch(`/api/ingredients/search/?q=${encodeURIComponent(q)}`);
       const data = await res.json();
@@ -34,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       suggBox.querySelectorAll('.sugg-item').forEach(el => {
         el.addEventListener('mousedown', (e) => {
-          e.preventDefault();
+          e.preventDefault(); // Чтобы инпут не терял фокус
           const found = data.find(m => m.name === el.dataset.name);
           if (found) {
             nameInput.value = found.name;
@@ -49,12 +50,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Скрытие при клике вне
+  // Закрытие при клике вне
   document.addEventListener('click', (e) => {
     if (!row.contains(e.target)) suggBox.classList.remove('open');
   });
 
-  // 2. Добавление в список
+  // Добавление в список
   addBtn.addEventListener('click', () => {
     const amount = parseFloat(amountInput.value);
     if (!nameInput.value || !amount || amount <= 0) {
@@ -65,6 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
       alert('Выберите ингредиент из выпадающего списка');
       return;
     }
+
     const li = document.createElement('li');
     li.dataset.name = selectedIng.name;
     li.dataset.amount = amount;
@@ -82,7 +84,7 @@ document.addEventListener('DOMContentLoaded', () => {
     unitSelect.innerHTML = '';
   });
 
-  // 3. Отправка формы
+  // Сохранение рецепта
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const ingredients = Array.from(listEl.children).map(li => ({
@@ -90,6 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
       amount: parseFloat(li.dataset.amount),
       unit: li.dataset.unit,
     }));
+
     if (ingredients.length === 0) {
       alert('Добавьте ингредиенты');
       return;

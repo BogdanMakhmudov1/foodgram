@@ -6,7 +6,7 @@
 {% block content %}
 <h1 class="title">Новый рецепт</h1>
 
-<form id="recipeForm" class="auth-form" enctype="multipart/form-data">
+<form id="recipeForm" action="{% url 'create_recipe' %}" class="auth-form" enctype="multipart/form-data">
   {% csrf_token %}
   <input type="text" name="title" placeholder="Название рецепта" required>
   <select name="category" required>
@@ -50,6 +50,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/ingredients.js' %}"></script>
 <script src="{% static 'js/create.js' %}"></script>
 {% endblock %}

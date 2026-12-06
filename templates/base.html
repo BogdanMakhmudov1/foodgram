@@ -8,7 +8,8 @@
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
-  <!-- ЗАСТАВКА -->
+  <!-- ЗАСТАВКА ТОЛЬКО ДЛЯ ГЛАВНОЙ СТРАНИЦЫ -->
+  {% if request.path == '/' or request.path == '/index.html' %}
   <div id="introScreen">
     <div class="intro-scene">
       <svg class="intro-svg" viewBox="0 0 500 150">
@@ -16,6 +17,7 @@
       </svg>
     </div>
   </div>
+  {% endif %}
 
   <header class="header">
     <div class="logo">
@@ -73,5 +75,7 @@
 
   <script src="{% static 'js/main.js' %}"></script>
   <script src="{% static 'js/water.js' %}"></script>
+  
+  {% block extra_js %}{% endblock %}
 </body>
 </html>

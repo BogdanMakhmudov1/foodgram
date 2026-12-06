@@ -1,10 +1,10 @@
+import datetime
 from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from .models import Profile
 from recipes.models import Recipe
-
 
 def register_view(request):
     if request.method == 'POST':
@@ -26,8 +26,8 @@ def register_view(request):
 @login_required
 def profile_view(request):
     profile, _ = Profile.objects.get_or_create(user=request.user)
-    # Только рецепты ТЕКУЩЕГО пользователя!
-    recipes = request.user.recipes.all().order_by('-created_at') 
+    recipes = request.user.recipes.all().order_by('-created_at')
+    error_message = None
 
     if request.method == 'POST':
         request.user.username = request.POST.get('username', request.user.username)
@@ -37,21 +37,30 @@ def profile_view(request):
         profile.phone = request.POST.get('phone', '')
         profile.avatar_border = request.POST.get('avatar_border', '#e67700')
         
-        birthdate = request.POST.get('birthdate', '')
-        if birthdate:
-            from datetime import datetime
+        birthdate_str = request.POST.get('birthdate', '').strip()
+        if birthdate_str:
             try:
-                profile.birthdate = datetime.strptime(birthdate, '%d.%m.%Y').date()
+                # Жёсткий парсинг. Если дата 29.02.2023, здесь вылетит ValueError.
+                birthdate = datetime.datetime.strptime(birthdate_str, '%d.%m.%Y').date()
+                profile.birthdate = birthdate
             except ValueError:
-                pass # Если неверная дата, не сохраняем
-                
-        if request.FILES.get('avatar'):
-            profile.avatar = request.FILES['avatar']
-        
-        profile.save()
-        return redirect('profile')
+                # Если дата неверная, показываем ошибку
+                error_message = 'Ошибка: такой даты не существует (например, 29 февраля в невисокосный год).'
+        else:
+            profile.birthdate = None
+            
+        if not error_message:
+            if request.FILES.get('avatar'):
+                profile.avatar = request.FILES['avatar']
+            profile.save()
+            return redirect('profile')
 
-    return render(request, 'profile.html', {'profile': profile, 'recipes': recipes})
+    return render(request, 'profile.html', {
+        'profile': profile, 
+        'recipes': recipes,
+        'error': error_message
+    })
+
 
 @login_required
 def account_view(request):

@@ -1,166 +1,151 @@
-// js/edit.js
-
-document.addEventListener('DOMContentLoaded', async () => {
-  await window.loadIngredients();
-
-  const params   = new URLSearchParams(location.search);
-  const recipeId = Number(params.get('id'));
-  const recipes  = JSON.parse(localStorage.getItem('recipe_recipes') || '[]');
-  const recipe   = recipes.find(r => r.id === recipeId);
-
-  if (!recipe) {
-    alert('Рецепт не найден');
-    window.location.href = 'index.html';
-    return;
-  }
-
+document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('recipeForm');
   if (!form) return;
 
-  // Заполняем основные поля
-  form.title.value       = recipe.title || '';
-  form.category.value    = recipe.category || '';
-  form.description.value = recipe.description || '';
-  form.steps.value       = recipe.steps || '';
+  // Получаем ID рецепта из URL
+  const pathParts = window.location.pathname.split('/').filter(Boolean);
+  const recipeId = pathParts[pathParts.length - 1]; 
 
-  // ==== ИНГРЕДИЕНТЫ: автокомплит ====
-  const row        = document.getElementById('ingredientRow');
-  const nameInput  = row?.querySelector('.ing-name');
-  const amountInp  = row?.querySelector('.ing-amount');
-  const unitSelect = row?.querySelector('.ing-unit');
-  const suggBox    = row?.querySelector('.ing-suggestions');
-  const addBtn     = row?.querySelector('.ing-add-btn');
-  const listEl     = document.getElementById('ingredientsList');
+  const row = document.getElementById('ingredientRow');
+  const nameInput = row.querySelector('.ing-name');
+  const amountInput = row.querySelector('.ing-amount');
+  const unitSelect = row.querySelector('.ing-unit');
+  const suggBox = row.querySelector('.ing-suggestions');
+  const addBtn = row.querySelector('.ing-add-btn');
+  const listEl = document.getElementById('ingredientsList');
 
   let selectedIng = null;
 
-  function fillUnits(units) {
-    unitSelect.innerHTML = units
-      .map(u => `<option value="${u}">${u}</option>`)
-      .join('');
-    unitSelect.selectedIndex = 0;
-  }
-
-  if (row && nameInput && suggBox) {
-    window.setupIngredientAutocomplete(nameInput, suggBox, (found) => {
-      selectedIng = found;
-      fillUnits(found.units);
+  // Подгружаем кнопки удаления для УЖЕ СУЩЕСТВУЮЩИХ ингредиентов
+  listEl.querySelectorAll('.ing-remove').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.target.closest('li').remove();
     });
+  });
 
-    nameInput.addEventListener('input', () => { selectedIng = null; });
-  }
+  // Поиск ингредиентов
+  nameInput.addEventListener('input', async () => {
+    const q = nameInput.value.trim();
+    if (q.length < 1) {
+      suggBox.classList.remove('open');
+      return;
+    }
 
-  if (addBtn) {
-    addBtn.addEventListener('click', async () => {
-      const name   = nameInput.value.trim();
-      const amount = parseFloat(amountInp.value);
+    try {
+      const res = await fetch(`/api/ingredients/search/?q=${encodeURIComponent(q)}`);
+      const data = await res.json();
 
-      if (!name)   { alert('Введите название ингредиента'); return; }
-      if (!amount || amount <= 0) { alert('Введите количество больше 0'); return; }
-
-      let ing = selectedIng;
-      if (!ing) {
-        const all = await window.getAllIngredients();
-        const existing = all.find(i => i.name.toLowerCase() === name.toLowerCase());
-        if (existing) {
-          ing = existing;
-        } else {
-          const units = window.guessUnits(name);
-          ing = {
-            name: name.toLowerCase(),
-            units,
-            type: units.includes('л') ? 'liquid' : 'solid'
-          };
-          window.saveCustomIngredient(ing);
-        }
+      if (data.length === 0) {
+        suggBox.innerHTML = `<div class="sugg-new">Новый ингредиент: ${q}</div>`;
+      } else {
+        suggBox.innerHTML = data.map(m => 
+          `<div class="sugg-item" data-name="${m.name}">${m.name}</div>`
+        ).join('');
       }
+      suggBox.classList.add('open');
 
-      if (!unitSelect.options.length) fillUnits(ing.units);
-      const unit = unitSelect.value || ing.units[0];
+      suggBox.querySelectorAll('.sugg-item').forEach(el => {
+        el.addEventListener('mousedown', (e) => {
+          e.preventDefault(); 
+          const found = data.find(m => m.name === el.dataset.name);
+          if (found) {
+            nameInput.value = found.name;
+            selectedIng = found;
+            const units = found.units || ['г', 'мл', 'шт'];
+            unitSelect.innerHTML = units.map(u => `<option value="${u}">${u}</option>`).join('');
+            suggBox.classList.remove('open');
+          }
+        });
+      });
+    } catch (err) {
+      console.error(err);
+    }
+  });
 
-      const li = document.createElement('li');
-      li.dataset.name   = ing.name;
-      li.dataset.amount = amount;
-      li.dataset.unit   = unit;
-      li.innerHTML = `
-        <span>${ing.name} — ${amount} ${unit}</span>
-        <button type="button" class="ing-remove">✕</button>
-      `;
-      li.querySelector('.ing-remove').addEventListener('click', () => li.remove());
-      listEl.appendChild(li);
+  // Закрытие при клике вне
+  document.addEventListener('click', (e) => {
+    if (!row.contains(e.target)) suggBox.classList.remove('open');
+  });
 
-      nameInput.value = '';
-      amountInp.value = '';
-      unitSelect.innerHTML = '';
-      selectedIng = null;
-      nameInput.focus();
-    });
-  }
-
-  // Загружаем существующие ингредиенты
-  const allIng = await window.getAllIngredients();
-  (recipe.ingredients || []).forEach(ing => {
-    const found = allIng.find(i => i.name.toLowerCase() === ing.name.toLowerCase());
-    const units = found ? found.units : window.guessUnits(ing.name);
-    const unit  = ing.unit || units[0];
+  // Добавление в список
+  addBtn.addEventListener('click', () => {
+    const amount = parseFloat(amountInput.value);
+    if (!nameInput.value || !amount || amount <= 0) {
+      alert('Введите ингредиент и количество');
+      return;
+    }
+    if (!selectedIng) {
+      alert('Выберите ингредиент из выпадающего списка');
+      return;
+    }
 
     const li = document.createElement('li');
-    li.dataset.name   = ing.name;
-    li.dataset.amount = ing.amount;
-    li.dataset.unit   = unit;
+    li.dataset.name = selectedIng.name;
+    li.dataset.amount = amount;
+    li.dataset.unit = unitSelect.value;
     li.innerHTML = `
-      <span>${ing.name} — ${ing.amount} ${unit}</span>
+      <span>${selectedIng.name} — ${amount} ${unitSelect.value}</span>
       <button type="button" class="ing-remove">✕</button>
     `;
     li.querySelector('.ing-remove').addEventListener('click', () => li.remove());
     listEl.appendChild(li);
+
+    nameInput.value = '';
+    amountInput.value = '';
+    selectedIng = null;
+    unitSelect.innerHTML = '';
   });
 
-  // Сохранение изменений
+  // СОХРАНЕНИЕ РЕЦЕПТА
   form.addEventListener('submit', (e) => {
-    e.preventDefault();
-
+    e.preventDefault(); // Блокируем отправку формы браузером (чтобы не было JSON)
+    
     const ingredients = Array.from(listEl.children).map(li => ({
-      name:   li.dataset.name,
+      name: li.dataset.name,
       amount: parseFloat(li.dataset.amount),
-      unit:   li.dataset.unit
+      unit: li.dataset.unit,
     }));
 
     if (ingredients.length === 0) {
-      alert('Добавьте хотя бы один ингредиент');
+      alert('Добавьте ингредиенты');
       return;
     }
 
-    function saveRecipe(imageData) {
-      recipe.title       = form.title.value.trim();
-      recipe.category    = form.category.value;
-      recipe.description = form.description.value.trim();
-      recipe.steps       = form.steps.value.trim();
-      recipe.ingredients = ingredients;
-      
-      // Если была загружена новая картинка — заменяем, иначе оставляем старую
-      if (imageData !== null) {
-        recipe.image = imageData;
-      }
+    const formData = new FormData(form);
+    formData.append('ingredients', JSON.stringify(ingredients));
 
-      const idx = recipes.findIndex(r => r.id === recipeId);
-      recipes[idx] = recipe;
-      localStorage.setItem('recipe_recipes', JSON.stringify(recipes));
-      window.location.href = 'recipe.html?id=' + recipeId + '&no_intro=1';
-    }
-
-    const imageFile = document.getElementById('imageFile');
-    if (imageFile && imageFile.files && imageFile.files.length > 0) {
-      const reader = new FileReader();
-      reader.onload = () => saveRecipe(reader.result);
-      reader.onerror = () => {
-        alert('Ошибка при загрузке картинки');
-        saveRecipe(null); // оставляем старую картинку
-      };
-      reader.readAsDataURL(imageFile.files[0]);
-    } else {
-      // Картинка не выбрана — оставляем старую
-      saveRecipe(null);
-    }
+    // Отправляем на /edit/<id>/
+    fetch(`/edit/${recipeId}/`, {
+      method: 'POST',
+      headers: { 'X-CSRFToken': getCookie('csrftoken') },
+      body: formData,
+    })
+      .then(r => r.json())
+      .then(data => {
+        if (data.status === 'ok') {
+          window.location.href = '/'; // ПЕРЕКИДЫВАЕМ НА ГЛАВНУЮ
+        } else {
+          alert('Ошибка: ' + (data.error || 'неизвестная'));
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        alert('Ошибка при сохранении');
+      });
   });
 });
+
+function getCookie(name) {
+  let value = null;
+  if (document.cookie) {
+    const parts = document.cookie.split(';');
+    for (let i = 0; i < parts.length; i++) {
+      const c = parts[i].trim();
+      if (c.startsWith(name + '=')) {
+        value = decodeURIComponent(c.slice(name.length + 1));
+        break;
+      }
+    }
+  }
+  return value;
+}
