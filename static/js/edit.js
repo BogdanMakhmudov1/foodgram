@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('recipeForm');
   if (!form) return;
 
-  // Получаем ID рецепта из URL
+  // Получаем ID рецепта из URL (например, из /edit/1/ достанет 1)
   const pathParts = window.location.pathname.split('/').filter(Boolean);
   const recipeId = pathParts[pathParts.length - 1]; 
 
@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let selectedIng = null;
 
-  // Подгружаем кнопки удаления для УЖЕ СУЩЕСТВУЮЩИХ ингредиентов
+  // Подгружаем кнопки удаления для УЖЕ СУЩЕСТВУЮЩИХ ингредиентов (из БД)
   listEl.querySelectorAll('.ing-remove').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.target.closest('li').remove();
@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const data = await res.json();
 
       if (data.length === 0) {
-        suggBox.innerHTML = `<div class="sugg-new">Новый ингредиент: ${q}</div>`;
+        suggBox.innerHTML = `<div class="sugg-new" data-name="${q}">Новый ингредиент: ${q}</div>`;
       } else {
         suggBox.innerHTML = data.map(m => 
           `<div class="sugg-item" data-name="${m.name}">${m.name}</div>`
@@ -44,6 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       suggBox.classList.add('open');
 
+      // Клик по существующему ингредиенту
       suggBox.querySelectorAll('.sugg-item').forEach(el => {
         el.addEventListener('mousedown', (e) => {
           e.preventDefault(); 
@@ -57,6 +58,18 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         });
       });
+
+      // Клик по НОВОМУ ингредиенту (которого нет в базе)
+      suggBox.querySelectorAll('.sugg-new').forEach(el => {
+        el.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          const newName = el.dataset.name;
+          nameInput.value = newName;
+          selectedIng = { name: newName }; // Заглушка для валидации
+          unitSelect.innerHTML = `<option value="г">г</option><option value="мл">мл</option><option value="шт">шт</option>`;
+          suggBox.classList.remove('open');
+        });
+      });
     } catch (err) {
       console.error(err);
     }
@@ -67,7 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!row.contains(e.target)) suggBox.classList.remove('open');
   });
 
-  // Добавление в список
+  // Добавление ингредиента в список (визуально в <ul>)
   addBtn.addEventListener('click', () => {
     const amount = parseFloat(amountInput.value);
     if (!nameInput.value || !amount || amount <= 0) {
@@ -80,16 +93,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const li = document.createElement('li');
-    li.dataset.name = selectedIng.name;
+    li.dataset.name = nameInput.value;
     li.dataset.amount = amount;
     li.dataset.unit = unitSelect.value;
     li.innerHTML = `
-      <span>${selectedIng.name} — ${amount} ${unitSelect.value}</span>
+      <span>${nameInput.value} — ${amount} ${unitSelect.value}</span>
       <button type="button" class="ing-remove">✕</button>
     `;
     li.querySelector('.ing-remove').addEventListener('click', () => li.remove());
     listEl.appendChild(li);
 
+    // Очистка полей
     nameInput.value = '';
     amountInput.value = '';
     selectedIng = null;
@@ -98,8 +112,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // СОХРАНЕНИЕ РЕЦЕПТА
   form.addEventListener('submit', (e) => {
-    e.preventDefault(); // Блокируем отправку формы браузером (чтобы не было JSON)
+    e.preventDefault(); // Блокируем стандартную отправку (чтобы не было белого экрана с JSON)
     
+    // Собираем все ингредиенты из списка <ul>
     const ingredients = Array.from(listEl.children).map(li => ({
       name: li.dataset.name,
       amount: parseFloat(li.dataset.amount),
@@ -107,14 +122,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }));
 
     if (ingredients.length === 0) {
-      alert('Добавьте ингредиенты');
+      alert('Добавьте хотя бы один ингредиент');
       return;
     }
 
     const formData = new FormData(form);
     formData.append('ingredients', JSON.stringify(ingredients));
 
-    // Отправляем на /edit/<id>/
+    // Отправляем POST запрос на /edit/<id>/
     fetch(`/edit/${recipeId}/`, {
       method: 'POST',
       headers: { 'X-CSRFToken': getCookie('csrftoken') },

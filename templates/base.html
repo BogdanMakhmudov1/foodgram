@@ -46,10 +46,10 @@
         </button>
         <div id="userDropdown" class="user-dropdown">
           <a href="{% url 'profile' %}?no_intro=1">👤 Мой профиль</a>
-          <a href="{% url 'acaunt' %}?no_intro=1">📖 Мои рецепты</a>
-          <a href="{% url 'create_recipe' %}?no_intro=1">+ Создать рецепт</a>
-          <a href="{% url 'liked' %}?no_intro=1">♥ Понравившиеся</a>
-          <a href="{% url 'saved' %}?no_intro=1">★ Избранные</a>
+          <a href="{% url 'acaunt' %}">📖 Мои рецепты</a>
+          <a href="{% url 'create_recipe' %}">+ Создать рецепт</a>
+          <a href="{% url 'liked' %}">♥ Понравившиеся</a>
+          <a href="{% url 'saved' %}">★ Избранные</a>
           <form action="{% url 'logout' %}" method="post" style="margin:0;">
             {% csrf_token %}
             <button type="submit" class="logout-btn">⎋ Выход</button>
@@ -58,8 +58,8 @@
       </div>
       {% else %}
       <span id="authBlock">
-        <a href="{% url 'login' %}?no_intro=1">Вход</a>
-        <a href="{% url 'register' %}?no_intro=1">Регистрация</a>
+        <a href="{% url 'login' %}">Вход</a>
+        <a href="{% url 'register' %}">Регистрация</a>
       </span>
       {% endif %}
 

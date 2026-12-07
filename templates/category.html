@@ -5,14 +5,14 @@
 
 {% block content %}
 <div class="categories" id="catNav">
-  <a href="{% url 'category' 'desserts' %}?no_intro=1" class="cat-btn {% if cat == 'desserts' %}active{% endif %}" style="text-decoration: none; color: #fff;">Десерты</a>
-  <a href="{% url 'category' 'drinks' %}?no_intro=1" class="cat-btn {% if cat == 'drinks' %}active{% endif %}" style="text-decoration: none; color: #fff;">Напитки</a>
-  <a href="{% url 'category' 'hot' %}?no_intro=1" class="cat-btn {% if cat == 'hot' %}active{% endif %}" style="text-decoration: none; color: #fff;">Горячие блюда</a>
-  <a href="{% url 'category' 'soups' %}?no_intro=1" class="cat-btn {% if cat == 'soups' %}active{% endif %}" style="text-decoration: none; color: #fff;">Супы</a>
-  <a href="{% url 'category' 'salads' %}?no_intro=1" class="cat-btn {% if cat == 'salads' %}active{% endif %}" style="text-decoration: none; color: #fff;">Салаты</a>
-  <a href="{% url 'category' 'bakery' %}?no_intro=1" class="cat-btn {% if cat == 'bakery' %}active{% endif %}" style="text-decoration: none; color: #fff;">Выпечка</a>
-  <a href="{% url 'category' 'snacks' %}?no_intro=1" class="cat-btn {% if cat == 'snacks' %}active{% endif %}" style="text-decoration: none; color: #fff;">Закуски</a>
-  <a href="{% url 'category' 'breakfast' %}?no_intro=1" class="cat-btn {% if cat == 'breakfast' %}active{% endif %}" style="text-decoration: none; color: #fff;">Завтраки</a>
+  <a href="{% url 'category' 'desserts' %}" class="cat-btn {% if cat == 'desserts' %}active{% endif %}" style="text-decoration: none; color: #fff;">Десерты</a>
+  <a href="{% url 'category' 'drinks' %}" class="cat-btn {% if cat == 'drinks' %}active{% endif %}" style="text-decoration: none; color: #fff;">Напитки</a>
+  <a href="{% url 'category' 'hot' %}" class="cat-btn {% if cat == 'hot' %}active{% endif %}" style="text-decoration: none; color: #fff;">Горячие блюда</a>
+  <a href="{% url 'category' 'soups' %}" class="cat-btn {% if cat == 'soups' %}active{% endif %}" style="text-decoration: none; color: #fff;">Супы</a>
+  <a href="{% url 'category' 'salads' %}" class="cat-btn {% if cat == 'salads' %}active{% endif %}" style="text-decoration: none; color: #fff;">Салаты</a>
+  <a href="{% url 'category' 'bakery' %}" class="cat-btn {% if cat == 'bakery' %}active{% endif %}" style="text-decoration: none; color: #fff;">Выпечка</a>
+  <a href="{% url 'category' 'snacks' %}" class="cat-btn {% if cat == 'snacks' %}active{% endif %}" style="text-decoration: none; color: #fff;">Закуски</a>
+  <a href="{% url 'category' 'breakfast' %}" class="cat-btn {% if cat == 'breakfast' %}active{% endif %}" style="text-decoration: none; color: #fff;">Завтраки</a>
 </div>
 
 <h1 class="title" id="catTitle">
@@ -29,7 +29,7 @@
 
 <div class="cards">
   {% for recipe in recipes %}
-  <a href="{% url 'recipe_detail' recipe.id %}?no_intro=1" style="text-decoration: none; color: inherit; display: block;">
+  <a href="{% url 'recipe_detail' recipe.id %}" style="text-decoration: none; color: inherit; display: block;">
     <div class="card">
       {% if recipe.image %}
         <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
@@ -37,11 +37,20 @@
         <img src="https://via.placeholder.com/400x300?text=Recipe" alt="{{ recipe.title }}">
       {% endif %}
       <div class="card-body">
-        <h3>{{ recipe.title }}</h3>
-        <p>{{ recipe.description|default:"" }}</p>
+        
+        <div class="card-header">
+          <h3>{{ recipe.title }}</h3>
+          <div class="card-actions">
+            <!-- Добавлена проверка на active -->
+            <button class="like-btn {% if user in recipe.likes.all %}active{% endif %}" data-id="{{ recipe.id }}" onclick="event.preventDefault(); event.stopPropagation();">❤</button>
+            <button class="fav-btn {% if user in recipe.saved_by.all %}active{% endif %}" data-id="{{ recipe.id }}" onclick="event.preventDefault(); event.stopPropagation();">★</button>
+          </div>
+        </div>
+
         <div class="card-author">
           <span>{{ recipe.author.username }}</span>
         </div>
+        <p>{{ recipe.description|default:"" }}</p>
       </div>
     </div>
   </a>

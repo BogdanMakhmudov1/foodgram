@@ -8,7 +8,7 @@
 
 <div class="cards">
   {% for recipe in recipes %}
-  <a href="{% url 'recipe_detail' recipe.id %}?no_intro=1" style="text-decoration:none; color:inherit; display:block;">
+  <a href="{% url 'recipe_detail' recipe.id %}" style="text-decoration:none; color:inherit; display:block;">
     <div class="card">
       {% if recipe.image %}
         <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
@@ -16,13 +16,23 @@
         <img src="https://via.placeholder.com/400x300?text=Recipe" alt="{{ recipe.title }}">
       {% endif %}
       <div class="card-body">
-        <h3>{{ recipe.title }}</h3>
+        <div class="card-header">
+          <h3>{{ recipe.title }}</h3>
+          <div class="card-actions">
+            <button class="like-btn {% if user in recipe.likes.all %}active{% endif %}" data-id="{{ recipe.id }}" onclick="event.preventDefault(); event.stopPropagation();">❤</button>
+            <button class="fav-btn {% if user in recipe.saved_by.all %}active{% endif %}" data-id="{{ recipe.id }}" onclick="event.preventDefault(); event.stopPropagation();">★</button>
+          </div>
+        </div>
+        <div class="card-author">
+          <span>{{ recipe.author.username }}</span>
+        </div>
         <p>{{ recipe.description|default:"" }}</p>
       </div>
     </div>
   </a>
   {% empty %}
-  <p>Вы пока не поставили ни одного лайка.</p>
+  <!-- ВОТ ЗДЕСЬ СТАЛО КРАСИВО И ПО ЦЕНТРУ -->
+  <p class="empty-recipes">Вы пока не поставили ни одного лайка.</p>
   {% endfor %}
 </div>
 {% endblock %}

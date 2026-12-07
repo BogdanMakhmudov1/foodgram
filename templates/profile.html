@@ -12,7 +12,7 @@
 </div>
 {% endif %}
 
-<div id="viewMode" class="auth-form">
+<div id="viewMode" class="auth-form" style="margin-bottom: 0;">
   {% if profile.avatar %}
     <img src="{{ profile.avatar.url }}" id="viewAvatar" class="profile-avatar" data-border="{{ profile.avatar_border|default:'#e67700' }}">
   {% else %}
@@ -27,7 +27,7 @@
   <button type="button" id="editBtn" class="cat-btn" style="margin-top:20px;">✏️ Редактировать профиль</button>
 </div>
 
-<form id="editMode" class="auth-form" method="post" enctype="multipart/form-data" style="display:none; margin-top:20px;">
+<form id="editMode" class="auth-form" method="post" enctype="multipart/form-data" style="display:none; margin-top:20px; margin-bottom: 0;">
   {% csrf_token %}
   <label class="custom-file-upload">
     <input type="file" name="avatar" accept="image/*" onchange="updateFileName(this, 'avatarNameDisplay')">
@@ -60,27 +60,58 @@
   </div>
 </form>
 
-<h2 id="authorRecipesTitle" style="text-align: center; margin-top: 40px; color: var(--accent);">Рецепты автора</h2>
-<div class="cards cards--my">
-  {% for recipe in recipes %}
-  <a href="{% url 'recipe_detail' recipe.id %}?no_intro=1" class="card" style="text-decoration:none; color:inherit;">
-    {% if recipe.image %}
-      <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
-    {% else %}
-      <img src="https://via.placeholder.com/400x300?text=Recipe" alt="{{ recipe.title }}">
-    {% endif %}
-    <div class="card-body">
-      <h3>{{ recipe.title }}</h3>
-      <p>{{ recipe.description }}</p>
-    </div>
-  </a>
-  {% empty %}
-  <p class="empty-recipes" style="grid-column: 1/-1; text-align: center; color: var(--accent); font-weight: bold; font-size: 1.2rem;">Пока нет рецептов.</p>
-  {% endfor %}
+<!-- ВОТ БЛОК С РЕЦЕПТАМИ -->
+<div id="authorRecipesSection" style="margin-top: 40px;">
+  <h2 id="authorRecipesTitle" style="text-align: center; margin-bottom: 40px; color: var(--accent);">Рецепты автора</h2>
+  <div class="cards cards--my">
+    {% for recipe in recipes %}
+    <a href="{% url 'recipe_detail' recipe.id %}" class="card" style="text-decoration:none; color:inherit;">
+      {% if recipe.image %}
+        <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
+      {% else %}
+        <img src="https://via.placeholder.com/400x300?text=Recipe" alt="{{ recipe.title }}">
+      {% endif %}
+      <div class="card-body">
+        <h3>{{ recipe.title }}</h3>
+        <p>{{ recipe.description|default:"" }}</p>
+      </div>
+    </a>
+    {% empty %}
+    <p class="empty-recipes" style="grid-column: 1/-1; text-align: center; color: var(--accent); font-weight: bold; font-size: 1.2rem;">Пока нет рецептов.</p>
+    {% endfor %}
+  </div>
 </div>
+
+<!-- ВСТРОЕННЫЙ СКРИПТ (он сработает 100%) -->
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const editBtn = document.getElementById('editBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const viewMode = document.getElementById('viewMode');
+    const editMode = document.getElementById('editMode');
+    const authorRecipesSection = document.getElementById('authorRecipesSection');
+
+    if (editBtn && authorRecipesSection) {
+      editBtn.addEventListener('click', () => {
+        viewMode.style.display = 'none';
+        editMode.style.display = 'block';
+        authorRecipesSection.style.display = 'none'; // Скрываем рецепты
+      });
+    }
+
+    if (cancelBtn && authorRecipesSection) {
+      cancelBtn.addEventListener('click', () => {
+        editMode.style.display = 'none';
+        viewMode.style.display = 'block';
+        authorRecipesSection.style.display = 'block'; // Показываем обратно
+      });
+    }
+  });
+</script>
 
 {% endblock %}
 
 {% block extra_js %}
+<!-- Оставляем только для работы с датой и телефоном -->
 <script src="{% static 'js/profile.js' %}"></script>
 {% endblock %}

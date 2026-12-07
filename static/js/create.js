@@ -12,7 +12,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let selectedIng = null;
 
-  // Поиск ингредиентов
   nameInput.addEventListener('input', async () => {
     const q = nameInput.value.trim();
     if (q.length < 1) {
@@ -25,7 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const data = await res.json();
 
       if (data.length === 0) {
-        suggBox.innerHTML = `<div class="sugg-new">Новый ингредиент: ${q}</div>`;
+        suggBox.innerHTML = `<div class="sugg-new" data-name="${q}">Новый ингредиент: ${q}</div>`;
       } else {
         suggBox.innerHTML = data.map(m => 
           `<div class="sugg-item" data-name="${m.name}">${m.name}</div>`
@@ -33,16 +32,30 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       suggBox.classList.add('open');
 
+      // Обработка выбора из базы
       suggBox.querySelectorAll('.sugg-item').forEach(el => {
         el.addEventListener('mousedown', (e) => {
-          e.preventDefault(); // Чтобы инпут не терял фокус
+          e.preventDefault(); 
           const found = data.find(m => m.name === el.dataset.name);
           if (found) {
             nameInput.value = found.name;
             selectedIng = found;
-            unitSelect.innerHTML = found.units.map(u => `<option value="${u}">${u}</option>`).join('');
+            const units = found.units || ['г', 'мл', 'шт'];
+            unitSelect.innerHTML = units.map(u => `<option value="${u}">${u}</option>`).join('');
             suggBox.classList.remove('open');
           }
+        });
+      });
+
+      // Обработка выбора НОВОГО ингредиента
+      suggBox.querySelectorAll('.sugg-new').forEach(el => {
+        el.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          const newName = el.dataset.name;
+          nameInput.value = newName;
+          selectedIng = { name: newName }; // Заглушка, чтобы прошел валидатор
+          unitSelect.innerHTML = `<option value="г">г</option><option value="мл">мл</option><option value="шт">шт</option>`;
+          suggBox.classList.remove('open');
         });
       });
     } catch (err) {
@@ -50,12 +63,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Закрытие при клике вне
   document.addEventListener('click', (e) => {
     if (!row.contains(e.target)) suggBox.classList.remove('open');
   });
 
-  // Добавление в список
   addBtn.addEventListener('click', () => {
     const amount = parseFloat(amountInput.value);
     if (!nameInput.value || !amount || amount <= 0) {
@@ -63,16 +74,16 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     if (!selectedIng) {
-      alert('Выберите ингредиент из выпадающего списка');
+      alert('Выберите ингредиент из выпадающего списка (или нажмите на "Новый ингредиент")');
       return;
     }
 
     const li = document.createElement('li');
-    li.dataset.name = selectedIng.name;
+    li.dataset.name = nameInput.value; // Берем имя из инпута
     li.dataset.amount = amount;
     li.dataset.unit = unitSelect.value;
     li.innerHTML = `
-      <span>${selectedIng.name} — ${amount} ${unitSelect.value}</span>
+      <span>${nameInput.value} — ${amount} ${unitSelect.value}</span>
       <button type="button" class="ing-remove">✕</button>
     `;
     li.querySelector('.ing-remove').addEventListener('click', () => li.remove());
@@ -84,9 +95,9 @@ document.addEventListener('DOMContentLoaded', () => {
     unitSelect.innerHTML = '';
   });
 
-  // Сохранение рецепта
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    
     const ingredients = Array.from(listEl.children).map(li => ({
       name: li.dataset.name,
       amount: parseFloat(li.dataset.amount),
@@ -117,18 +128,3 @@ document.addEventListener('DOMContentLoaded', () => {
       .catch(err => alert('Ошибка при сохранении'));
   });
 });
-
-function getCookie(name) {
-  let value = null;
-  if (document.cookie) {
-    const parts = document.cookie.split(';');
-    for (let i = 0; i < parts.length; i++) {
-      const c = parts[i].trim();
-      if (c.startsWith(name + '=')) {
-        value = decodeURIComponent(c.slice(name.length + 1));
-        break;
-      }
-    }
-  }
-  return value;
-}

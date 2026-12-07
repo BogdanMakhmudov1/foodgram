@@ -6,20 +6,20 @@
 {% block content %}
 <h1 class="title">Выберите категорию</h1>
 <div class="categories">
-  <a href="{% url 'category' 'desserts' %}?no_intro=1" class="cat-btn">Десерты</a>
-  <a href="{% url 'category' 'drinks' %}?no_intro=1" class="cat-btn">Напитки</a>
-  <a href="{% url 'category' 'hot' %}?no_intro=1" class="cat-btn">Горячие блюда</a>
-  <a href="{% url 'category' 'soups' %}?no_intro=1" class="cat-btn">Супы</a>
-  <a href="{% url 'category' 'salads' %}?no_intro=1" class="cat-btn">Салаты</a>
-  <a href="{% url 'category' 'bakery' %}?no_intro=1" class="cat-btn">Выпечка</a>
-  <a href="{% url 'category' 'snacks' %}?no_intro=1" class="cat-btn">Закуски</a>
-  <a href="{% url 'category' 'breakfast' %}?no_intro=1" class="cat-btn">Завтраки</a>
+  <a href="{% url 'category' 'desserts' %}" class="cat-btn">Десерты</a>
+  <a href="{% url 'category' 'drinks' %}" class="cat-btn">Напитки</a>
+  <a href="{% url 'category' 'hot' %}" class="cat-btn">Горячие блюда</a>
+  <a href="{% url 'category' 'soups' %}" class="cat-btn">Супы</a>
+  <a href="{% url 'category' 'salads' %}" class="cat-btn">Салаты</a>
+  <a href="{% url 'category' 'bakery' %}" class="cat-btn">Выпечка</a>
+  <a href="{% url 'category' 'snacks' %}" class="cat-btn">Закуски</a>
+  <a href="{% url 'category' 'breakfast' %}" class="cat-btn">Завтраки</a>
 </div>
 
 <h2 class="subtitle">Популярные рецепты</h2>
 <div class="cards">
   {% for recipe in recipes %}
-  <a href="{% url 'recipe_detail' recipe.id %}?no_intro=1" style="text-decoration:none; color:inherit; display:block;">
+  <a href="{% url 'recipe_detail' recipe.id %}" style="text-decoration:none; color:inherit; display:block;">
     <div class="card">
       {% if recipe.image %}
         <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
@@ -27,7 +27,16 @@
         <img src="https://via.placeholder.com/400x300?text=Recipe" alt="{{ recipe.title }}">
       {% endif %}
       <div class="card-body">
-        <h3>{{ recipe.title }}</h3>
+        
+        <div class="card-header">
+          <h3>{{ recipe.title }}</h3>
+          <div class="card-actions">
+            <!-- Добавлена проверка на active -->
+            <button class="like-btn {% if user in recipe.likes.all %}active{% endif %}" data-id="{{ recipe.id }}" onclick="event.preventDefault(); event.stopPropagation();">❤</button>
+            <button class="fav-btn {% if user in recipe.saved_by.all %}active{% endif %}" data-id="{{ recipe.id }}" onclick="event.preventDefault(); event.stopPropagation();">★</button>
+          </div>
+        </div>
+
         <div class="card-author">
           <span>{{ recipe.author.username }}</span>
         </div>

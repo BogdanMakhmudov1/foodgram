@@ -1160,3 +1160,8 @@ body {
 .cards {
   overflow: hidden;
 }
+
+.like-btn.active {
+  color: #e53935;
+  text-shadow: 0 0 8px rgba(229, 57, 53, 0.5);
+}
